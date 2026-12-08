@@ -7,8 +7,8 @@ import TranscriptAudio from "./TranscriptAudio";
 // The key stays in the URL fragment (never sent as part of a request URL) and goes to the API as a header.
 
 // Instructor confirmed Week 2's deadline has passed (2026-10-17).
-// Missing records are marked in the dashboard; persisted late flags survive later submissions.
-const closedWeeks = [2, 3, 5];
+// Keep closed weeks visible even when no submissions exist; missing records are not late submissions.
+const closedWeeks = [2, 3, 5, 6, 9, 10];
 
 const dur = (ms) => {
   if (ms == null) return "–";
@@ -31,7 +31,7 @@ const stage = (s) => {
 const ICON = { done: CheckCircle2, early: CircleAlert, open: CircleDashed };
 
 function LateBadge() {
-  return <span className="dash-status late" title="마감까지 미제출 또는 마감 후 제출"><CircleAlert size={14} />Late</span>;
+  return <span className="dash-status late" title="마감 후 제출"><CircleAlert size={14} />Late</span>;
 }
 
 function Progress({ s }) {
@@ -80,7 +80,7 @@ function StudentWeek({ s, dashKey }) {
           <header>
             <h3>Week {s.weekId}</h3>
             <Progress s={s} />
-            {s.late && <LateBadge />}
+            {s.status === "completed" && s.late && <LateBadge />}
             <dl>
               <div><dt>소요 시간</dt><dd>{dur(s.talkMs)}</dd></div>
               <div><dt>세션 시간</dt><dd>{dur(s.sessionMs)}</dd></div>
@@ -204,7 +204,7 @@ export default function Dashboard({ dashKey }) {
                       <th scope="row"><button className="dash-student-link" onClick={() => open(id)}>{id}</button></th>
                       {weeks.map(w => {
                         const s = sessions.find(s => s.studentId === id && s.weekId === w);
-                        return <td key={w} className={s ? "dash-week-cell" : undefined}>{s ? <button className="dash-week-link" aria-label={`${id} Week ${w} 대화 기록 보기`} onClick={() => open(id, w)}><Progress s={s} />{s.late && <LateBadge />}<small className="dash-average">대화 시간 {dur(s.status === "completed" && Number.isFinite(s.talkMs) && s.talkMs >= 0 ? s.talkMs : null)}</small></button> : (closedWeeks.includes(w) || data.lateStudentsByWeek?.[w]?.includes(id)) ? <LateBadge /> : <span className="dash-muted">기록 없음</span>}</td>;
+                        return <td key={w} className={s ? "dash-week-cell" : undefined}>{s ? <button className="dash-week-link" aria-label={`${id} Week ${w} 대화 기록 보기`} onClick={() => open(id, w)}><Progress s={s} />{s.status === "completed" && s.late && <LateBadge />}<small className="dash-average">대화 시간 {dur(s.status === "completed" && Number.isFinite(s.talkMs) && s.talkMs >= 0 ? s.talkMs : null)}</small></button> : <span className="dash-muted">기록 없음</span>}</td>;
                       })}
                     </tr>
                   ))}</tbody>

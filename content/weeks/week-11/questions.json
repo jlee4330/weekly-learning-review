@@ -1,20 +1,107 @@
 {
   "week": 11,
-  "opening": "How might qualitative and quantitative evaluation tell you different things about an AI service?",
-  "note": "Draft migrated from the earlier opening question and expected elements. Expand after the lecture content is added.",
+  "opening": "What is a multi-agent system, what are its four key components, and in which four situations can a multi-agent approach be particularly valuable?",
+  "closing": "That's the end of today's review. Nice work thinking these through. You can press End conversation whenever you're ready.",
+  "note": "Ask these three questions verbatim and in order. These are lecture-grounded review questions, not open-ended design tasks. Choose one short follow-up from hints based on what is missing in the learner's explanation; do not read all hints as a checklist. Never reveal answers. Follow the shared five completed hint-and-response exchange limit before moving on without mastery. Question 3 requires advantages only, not limitations. Do not require invented examples, research statistics or additional lecture topics.",
+  "sources": [
+    "User-provided Week 11 Lecture Details: Multi-Agent Systems, Sections 1 and 2",
+    "https://docs.google.com/presentation/d/1GD0GpOQmd25Fd6QIScMHatpWoT5vvz7vUhj5uA7WUlY/edit"
+  ],
   "questions": [
     {
       "id": "w11-q01",
-      "topic": "Evaluating AI Systems - Part 2",
+      "type": "explain",
       "phase": "understand",
-      "question": "How might qualitative and quantitative evaluation tell you different things about an AI service?",
+      "topic": "Multi-agent systems: definition, components and value",
+      "question": "What is a multi-agent system, what are its four key components, and in which four situations can a multi-agent approach be particularly valuable?",
+      "goodEnough": "Defines a multi-agent system as agents coordinating their contributions toward a collective goal, rather than merely working independently. Identifies and briefly explains all four components: agents perform tasks using their capabilities; the environment is where they observe and act; interactions enable communication and coordination; organization defines responsibilities, relationships or authority. Identifies and briefly explains all four valuable situations: social simulation when interactions themselves are the object of study; orchestrating distributed agents when independently owned or controlled agents must coordinate; task decomposition when specialization or parallelism outweighs coordination costs; explainability when explicit collaboration records aid inspection and debugging. Do not require claims that MAS is always better or that messages reveal complete internal reasoning. Require an explanation in the learner's own words; a list of keywords alone is insufficient. Accept concise explanations and equivalent terminology. Do not require original examples.",
       "lookFor": [
-        "task metrics",
-        "user evidence",
-        "complementary methods"
+        "Coordination toward a collective result",
+        "Agents, environment, interactions and organization, with their roles",
+        "Social simulation and orchestrating distributed agents, with why multiple agents matter",
+        "Task decomposition and explainability, with their value"
       ],
-      "followUps": [],
-      "misconceptions": []
+      "hints": [
+        "What makes these agents a system rather than separate assistants?",
+        "Pick one component you remember. What does it do?",
+        "Which component have you not explained yet?",
+        "Pick one situation from the lecture. Why are multiple agents useful there?",
+        "What is another situation from the lecture where multiple agents add value?",
+        "You named that situation. What makes interaction useful in it?"
+      ],
+      "misconceptions": [
+        "Any collection of independent agents is coordinated in the lecture's sense",
+        "Every role must be filled by exactly one agent",
+        "Multiple agents always outperform a capable single agent",
+        "Agent messages fully and faithfully expose internal model reasoning"
+      ],
+      "sourceLocations": [
+        "Lecture Section 1: Key Components of Multi-Agent Systems; Arrangement comparison; Potential Benefits of MAS, A-D",
+        "Slides 4 and 8-11 (cover counted as slide 1)"
+      ]
+    },
+    {
+      "id": "w11-q02",
+      "type": "explain",
+      "phase": "understand",
+      "topic": "Five dimensions of multi-agent system design",
+      "question": "What are the five key dimensions of multi-agent system design, and what does each dimension determine?",
+      "goodEnough": "Identifies and explains all five dimensions: actors determine who participates and their distinct capabilities, information or authority; collaboration types determine relationships such as cooperation, competition or coopetition; strategies determine what guides agent behavior and collaboration; structures determine communication connections, information flow and organization; coordination determines how collective activity is orchestrated over time, including whether the organization is static or dynamic. Distinguishes behavioral strategies from communication structures and organizational adaptability. Do not require an exhaustive account of every subtype, advantages, limitations or original examples. Require an explanation in the learner's own words; a list of keywords alone is insufficient. Accept concise explanations and equivalent terminology.",
+      "lookFor": [
+        "Actors: who participates",
+        "Collaboration types: relationships among agents",
+        "Strategies: what guides behavior and collaboration",
+        "Structures: how agents are connected and organized",
+        "Coordination: how collective activity is orchestrated over time"
+      ],
+      "hints": [
+        "Which design dimension do you remember first?",
+        "What decision does that dimension help a designer make?",
+        "Which dimension have you not explained yet?",
+        "You named two dimensions. How do their purposes differ?",
+        "Can you explain that dimension in your own words?"
+      ],
+      "misconceptions": [
+        "The four system components and five design dimensions are the same list",
+        "Collaboration strategies and communication structures mean the same thing",
+        "Using an LLM automatically makes collaboration model-based",
+        "An autonomous agent requires a dynamic organization"
+      ],
+      "sourceLocations": [
+        "Lecture Section 2: Five Dimensions of Multi-Agent System Design and the following dimension explanations",
+        "Slide 13: Five Dimensions of Multi-Agent System Design (cover counted as slide 1)"
+      ]
+    },
+    {
+      "id": "w11-q03",
+      "type": "explain",
+      "phase": "understand",
+      "topic": "Communication structures and their advantages",
+      "question": "What are the main communication structures in multi-agent systems, and what are the advantages of each?",
+      "goodEnough": "Identifies all three structures and explains their organization and advantages. Centralized: a central agent manages communication and coordinates others, supporting monitoring, control and consistent decisions. Decentralized or distributed: agents interact directly without routing every exchange through one controller, supporting distributed decisions and reducing dependence on one coordinator. Hierarchical: agents occupy multiple levels of responsibility and authority, supporting complex task decomposition and delegation across levels. Accept a concise explanation of the main benefit of each without requiring every listed benefit. Do not require limitations, original examples or a claim that these categories are mutually exclusive; a centralized star can be a simple hierarchy. Require an explanation in the learner's own words; a list of keywords alone is insufficient. Accept equivalent terminology.",
+      "lookFor": [
+        "Centralized coordination and its monitoring, control or consistency benefits",
+        "Decentralized peer communication and its distributed-decision or reduced-dependence benefits",
+        "Hierarchical levels and their decomposition or delegation benefits"
+      ],
+      "hints": [
+        "Choose one structure you remember. How are its agents connected?",
+        "How does that arrangement help the team?",
+        "What other structure was covered in the lecture?",
+        "How does communication work in that structure?",
+        "What is the main advantage of the structure you just described?",
+        "Which structure's advantage have you not explained yet?"
+      ],
+      "misconceptions": [
+        "Decentralized agents do not communicate or coordinate",
+        "A hierarchy has only one level of responsibility",
+        "Centralized and hierarchical structures can never overlap",
+        "One communication structure is universally best"
+      ],
+      "sourceLocations": [
+        "Lecture Section 2: Communication Structures: How Are Agents Connected?; Centralized, Decentralized / Distributed and Hierarchical Structure",
+        "Related slides 19-20: Communication Structures: How Are Agents Connected? (cover counted as slide 1); detailed advantages are stated in the lecture text"
+      ]
     }
   ]
 }

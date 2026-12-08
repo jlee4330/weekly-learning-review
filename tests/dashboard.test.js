@@ -73,17 +73,19 @@ test("dashboard key is checked against its hash", () => {
 });
 
 
-test("persisted late flag survives a completed submission and reset", async () => {
+test("historical late flags apply only to submitted records, not missing or reset records", async () => {
   const lateStudentsByWeek = { 2: ["kim"] };
   let records = [];
   const store = { list: async () => records, dashboardLateStudents: async () => lateStudentsByWeek };
-  assert.deepEqual((await dashboardData(store)).lateStudentsByWeek, lateStudentsByWeek);
+  assert.deepEqual((await dashboardData(store)).lateStudentsByWeek[2], []);
   records = [session([["student", "My submitted answer"]], { id: "kim~Week2", weekId: 2, mode: "conversation", status: "completed" })];
   const saved = (await dashboardData(store)).sessions[0];
   assert.equal(saved.status, "completed");
   assert.equal(saved.late, true);
+  records = [{ ...records[0], status: 'in_progress' }];
+  assert.equal((await dashboardData(store)).sessions[0].late, false);
   records = [];
-  assert.deepEqual((await dashboardData(store)).lateStudentsByWeek, lateStudentsByWeek);
+  assert.deepEqual((await dashboardData(store)).lateStudentsByWeek[2], []);
 });
 
 import { unpackSession } from '../server/storage.js';
@@ -105,11 +107,32 @@ test('transcript-only Week 3 mirrors recover week identity and completion', () =
 });
 
 import { deadlineLateStudents, reviewDeadlines } from '../server/dashboard.js';
+test('announced deadlines count the full final minute in KST and only mark late submissions', () => {
+ const dates = {3:'2026-10-23',5:'2026-10-23',6:'2026-10-30',9:'2026-11-20',10:'2026-12-04'};
+ for (const [week, date] of Object.entries(dates)) {
+   assert.equal(reviewDeadlines[week], `${date}T23:59:59.999+09:00`);
+   const deadline = Date.parse(reviewDeadlines[week]);
+   const make = (id, status, completedAt) => ({id:`${id}~Week${week}`, weekId:Number(week), status, completedAt});
+   const records = [
+     make('before','completed',new Date(deadline-1).toISOString()),
+     make('boundary','completed',new Date(deadline).toISOString()),
+     make('late','completed',new Date(deadline+1).toISOString()),
+     make('in-progress','in_progress',null),
+     make('unknown','completed',null),
+     make('invalid','completed','invalid'),
+   ];
+   const stale = {[week]: ['before','boundary','missing','in-progress','unknown','invalid']};
+   assert.deepEqual(deadlineLateStudents(records, stale, deadline+1000)[week], ['late']);
+   assert.equal(deadlineLateStudents(records, stale, deadline)[week], undefined);
+ }
+});
 test('Weeks 3 and 5 distinguish on-time, late, missing and unknown completion times', () => {
  const make = (id, weekId, status, completedAt, messages=[]) => ({ id: `${id}~Week${weekId}`, weekId, status, completedAt, messages });
  const records = [make('on-time',3,'completed',reviewDeadlines[3]), make('late',3,'completed','2026-10-24T00:00:00+09:00'), make('missing',1,'completed','2026-10-01T00:00:00Z'), make('unknown',3,'completed',null,[{text:'saved'}])];
  assert.deepEqual(deadlineLateStudents(records, {}, Date.parse('2026-10-23T14:59:59Z')), {});
  const result=deadlineLateStudents(records, {}, Date.parse('2026-10-26T00:00:00Z'));
- assert.deepEqual(result[3], ['late','missing']);
- assert.deepEqual(result[5], ['late','missing','on-time','unknown']);
+ assert.deepEqual(result[3], ['late']);
+ assert.deepEqual(result[5], []);
+ const stale = deadlineLateStudents(records, {3:['on-time','missing','unknown','late']}, Date.parse('2026-10-26T00:00:00Z'));
+ assert.deepEqual(stale[3], ['late']);
 });

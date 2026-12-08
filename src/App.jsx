@@ -20,7 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { weeks, titleOf, objectiveOf } from "../shared/questions";
-import { isWeekUnlocked } from "../shared/config";
+import { isWeekUnlocked, releasedWeeks } from "../shared/config";
 import { currentQuestion } from "../shared/engine";
 import { isDemo, isLocal, localUser, requiresLogin, repository, auth, logout } from "./services/api";
 import { onAuthStateChanged } from "firebase/auth";
@@ -495,7 +495,7 @@ function App() {
               </div>
               <div className="week-list">
                 {weeks
-                  .filter((w) => w.id <= 10 && w.reviewAvailable)
+                  .filter((w) => w.id <= Math.max(...releasedWeeks) && w.reviewAvailable)
                   .filter(
                     (w) =>
                       filter === "all" ||

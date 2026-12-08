@@ -118,21 +118,29 @@ export function summarize(session, content = contentFor(session.weekId)) {
 }
 
 // Deadline includes the full 23:59 minute in Asia/Seoul.
-export const reviewDeadlines = { 3: '2026-10-23T23:59:59.999+09:00', 5: '2026-10-23T23:59:59.999+09:00' };
+export const reviewDeadlines = {
+  3: '2026-10-23T23:59:59.999+09:00',
+  5: '2026-10-23T23:59:59.999+09:00',
+  6: '2026-10-30T23:59:59.999+09:00',
+  9: '2026-11-20T23:59:59.999+09:00',
+  10: '2026-12-04T23:59:59.999+09:00',
+};
 export function deadlineLateStudents(all, saved = {}, now = Date.now()) {
-  const result = Object.fromEntries(Object.entries(saved).map(([week, ids]) => [week, [...ids]]));
-  const students = [...new Set(all.map(s => sessionKey(s.id) || s.studentId).filter(Boolean))];
-  for (const [week, deadline] of Object.entries(reviewDeadlines)) {
-    if (now <= Date.parse(deadline) || !students.length) continue;
-    const late = new Set(result[week] || []);
-    for (const student of students) {
-      const records = all.filter(s => (sessionKey(s.id) || s.studentId) === student && Number(s.weekId) === Number(week));
-      const onTime = records.some(s => s.status === 'completed' && s.completedAt && Date.parse(s.completedAt) <= Date.parse(deadline));
-      // A legacy transcript without a completion timestamp cannot establish lateness.
-      const unknown = records.some(s => s.status === 'completed' && !s.completedAt && s.messages?.length);
-      if (!onTime && !unknown) late.add(student);
-    }
-    result[week] = [...late].sort();
+  const result = {};
+  for (const week of new Set([...Object.keys(saved), ...Object.keys(reviewDeadlines)])) {
+    const deadline = Date.parse(reviewDeadlines[week]);
+    if (Number.isFinite(deadline) && now <= deadline) continue;
+    const submissions = all.filter(s => s.status === 'completed' && Number(s.weekId) === Number(week));
+    const students = [...new Set(submissions.map(s => sessionKey(s.id) || s.studentId).filter(Boolean))];
+    result[week] = students.filter(student => {
+      // Historical flags are usable only when a submission exists. Missing/reset/in-progress records are not late submissions.
+      if (!Number.isFinite(deadline)) return (saved[week] || []).includes(student);
+      const records = submissions.filter(s => (sessionKey(s.id) || s.studentId) === student);
+      const onTime = records.some(s => Date.parse(s.completedAt) <= deadline);
+      const afterDeadline = records.some(s => Date.parse(s.completedAt) > deadline && Date.parse(s.completedAt) <= now);
+      // Known deadlines use submission timestamps, not old flags that also marked non-submission.
+      return !onTime && afterDeadline;
+    }).sort();
   }
   return result;
 }
@@ -142,7 +150,7 @@ export async function dashboardData(store) {
   const lateStudentsByWeek = deadlineLateStudents(all, savedLateStudents);
   const sessions = all.filter((s) => s.mode === "conversation").map(s => {
     const summary = summarize(s);
-    return { ...summary, late: (lateStudentsByWeek[s.weekId] || []).includes(summary.studentId) };
+    return { ...summary, late: s.status === 'completed' && (lateStudentsByWeek[s.weekId] || []).includes(summary.studentId) };
   });
   return { generatedAt: new Date().toISOString(), sessions, lateStudentsByWeek };
 }

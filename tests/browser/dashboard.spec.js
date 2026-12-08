@@ -13,15 +13,15 @@ test('student overview shows both weeks and opens the saved Week 2 transcript', 
     transcript: [{ role: 'student', text: `Saved Week ${weekId} answer`, at: '2026-10-12T06:00:30Z' }],
   });
   await page.route('**/api/dashboard', route => route.fulfill({ json: {
-    generatedAt: '2026-10-17T00:00:00Z', sessions: [session('student-a', 1), { ...session('student-a', 2), talkMs: 120000, late: true }, { ...session('student-b', 1), talkMs: 180000 },
+    generatedAt: '2026-10-17T00:00:00Z', lateStudentsByWeek: {2:['student-b','student-c'],3:['student-b'],5:['student-b']}, sessions: [session('student-a', 1), { ...session('student-a', 2), talkMs: 120000, late: true }, { ...session('student-b', 1), talkMs: 180000 },
       { ...session('student-c', 1), status: 'in_progress', talkMs: 900000 },
-      { ...session('student-c', 2), status: 'in_progress', talkMs: null, transcript: [], progress: { total: 1, reached: 1, answered: 0, finished: false, perQuestion: [] } },
+      { ...session('student-c', 2), status: 'in_progress', late: true, talkMs: null, transcript: [], progress: { total: 1, reached: 1, answered: 0, finished: false, perQuestion: [] } },
       { ...session('student-d', 1), talkMs: null },
       { ...session('student-e', 3), talkMs: null }],
   } }));
   await page.goto('/#/dash/test-dashboard-key');
   const overview = page.getByRole('region', { name: '학생별 주차 현황' });
-  await expect(overview.getByRole('columnheader', { name: /Week 1/ })).toContainText('평균 대화 2m 00s · 2건 기준');
+  await expect(overview.getByRole('columnheader', { name: /Week 1\b/ })).toContainText('평균 대화 2m 00s · 2건 기준');
   await expect(overview.getByRole('columnheader', { name: /Week 2/ })).toContainText('평균 대화 2m 00s · 1건 기준');
   await expect(overview.getByRole('columnheader', { name: /Week 3/ })).toContainText('평균 대화 – · 0건 기준');
   const a = overview.getByRole('row').filter({ hasText: 'student-a' });
@@ -29,10 +29,11 @@ test('student overview shows both weeks and opens the saved Week 2 transcript', 
   await expect(a.getByRole('cell').nth(2)).toContainText('대화 시간 2m 00s');
   await expect(overview.getByRole('row').filter({ hasText: 'student-c' }).getByRole('cell').nth(1)).toContainText('대화 시간 –');
   await expect(overview.getByRole('row').filter({ hasText: 'student-d' }).getByRole('cell').nth(1)).toContainText('대화 시간 –');
-  await expect(overview.getByRole('row').filter({ hasText: 'student-b' }).getByRole('cell').nth(3)).toHaveText('Late');
-  await expect(overview.getByRole('row').filter({ hasText: 'student-b' }).getByRole('cell').nth(4)).toHaveText('Late');
-  await expect(overview.getByRole('row').filter({ hasText: 'student-b' }).getByRole('cell').nth(2)).toHaveText('Late');
+  await expect(overview.getByRole('row').filter({ hasText: 'student-b' }).getByRole('cell').nth(3)).toHaveText('기록 없음');
+  await expect(overview.getByRole('row').filter({ hasText: 'student-b' }).getByRole('cell').nth(4)).toHaveText('기록 없음');
+  await expect(overview.getByRole('row').filter({ hasText: 'student-b' }).getByRole('cell').nth(2)).toHaveText('기록 없음');
   await expect(overview.getByRole('row').filter({ hasText: 'student-c' }).getByRole('cell').nth(2)).toContainText('진행 중');
+  await expect(overview.getByRole('row').filter({ hasText: 'student-c' })).not.toContainText('Late');
   await expect(a.getByRole('cell').nth(2)).toContainText('Late');
   await expect(page.getByRole('table')).toHaveCount(1);
   await expect(page.getByRole('group', { name: '진행 상태' })).toHaveCount(0);

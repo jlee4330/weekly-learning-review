@@ -75,10 +75,11 @@
   },
   {
     "id": 11,
-    "title": "Evaluating AI Systems - Part 2",
-    "sourceSummary": "Qualitative vs. Quantitative metrics for AI systems, LLM-as-a-Judge.",
-    "source": "dasd2026/src/components/Schedule.jsx",
-    "reviewAvailable": true
+    "title": "Multi-Agent Systems",
+    "sourceSummary": "Multi-agent systems, their four key components and valuable use cases; five design dimensions; communication structures and their advantages.",
+    "source": "User-provided Week 11 Lecture Details and linked W11 lecture slides",
+    "reviewAvailable": true,
+    "description": "From Individual Intelligence to Collective Intelligence"
   },
   {
     "id": 12,
